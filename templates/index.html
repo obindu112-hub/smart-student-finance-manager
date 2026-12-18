@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f8fa">
+    <title>UniFunds — Student Finance</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="/" aria-label="UniFunds home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4 17.5 9.2 12l3.5 3.2L20 7.5M14.8 7.5H20v5.2"/></svg>
+          </span>
+          <span>uni<span class="brand-light">funds</span></span>
+        </a>
+        <span class="nav-label">WORKSPACE</span>
+        <nav class="main-nav" aria-label="Main navigation">
+          <a class="nav-item active" href="#overview">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="5" rx="1.5"/><rect x="13.5" y="12.5" width="7" height="8" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/></svg>
+            Overview
+          </a>
+          <a class="nav-item" href="#transactions">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h15m0 0-3-3m3 3-3 3M20 17H5m0 0 3 3m-3-3 3-3"/></svg>
+            Transactions
+          </a>
+          <a class="nav-item" href="#budget">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h16M8 15v-4m4 4V7m4 8v-6m4 10V9"/></svg>
+            Budgets
+          </a>
+          <a class="nav-item" href="#goals">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><path d="m12 12 7-7m0 0h-4m4 0v4"/></svg>
+            Savings goals
+          </a>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="student-card">
+            <span class="student-avatar">{{ current_user["name"][0]|upper }}</span>
+            <span class="student-details">
+              <strong>{{ current_user["name"] }}</strong>
+              <small title="{{ current_user['email'] }}">{{ current_user["email"] }}</small>
+            </span>
+          </div>
+          <form action="{{ url_for('logout') }}" method="post">
+            <button class="sidebar-signout" type="submit">Sign out</button>
+          </form>
+          <p class="sidebar-note">A little clarity goes a long way.</p>
+        </div>
+      </aside>
+
+      <main class="main-content" id="overview">
+        <header class="topbar">
+          <div class="breadcrumb"><span>Workspace</span><span class="breadcrumb-separator">/</span><strong>Overview</strong></div>
+          <div class="topbar-actions">
+            <label class="month-picker">
+              <span class="sr-only">Dashboard month</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M7.5 3v4m9-4v4m-13 3h17"/></svg>
+              <input id="month-picker" type="month">
+            </label>
+            <button class="button button-primary" id="open-transaction">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              Add transaction
+            </button>
+          </div>
+        </header>
+
+        <section class="page-heading">
+          <div>
+            <p class="eyebrow" id="today-label">YOUR MONEY, MADE SIMPLE</p>
+            <h1>Good to see you<span class="heading-period">.</span></h1>
+            <p class="heading-subtitle">Here’s your financial snapshot for <span id="month-label">this month</span>.</p>
+            <p class="account-summary-line"><span>ACCOUNT</span> {{ current_user["name"] }} · {{ current_user["email"] }}</p>
+          </div>
+          <button class="button button-outline" id="export-button" type="button" aria-label="Download transactions as CSV">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3"/></svg>
+            Export
+          </button>
+        </section>
+
+        <section class="summary-grid" aria-label="Monthly financial summary">
+          <article class="summary-card balance-card" role="button" tabindex="0" data-transaction-filter="all" aria-label="Show all transactions" aria-pressed="true">
+            <div class="summary-top"><span class="summary-label">Account balance</span><span class="summary-icon balance-icon"><svg viewBox="0 0 24 24"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H20v14H6.5A2.5 2.5 0 0 1 4 16.5z"/><path d="M4 8h13a2 2 0 0 1 2 2v3h-5a2.5 2.5 0 0 1 0-5h5"/><path d="M14 10.5h.01"/></svg></span></div>
+            <p class="summary-amount" id="balance-total">₹0.00</p>
+            <p class="summary-caption">All recorded income minus expenses</p>
+            <span class="balance-decoration" aria-hidden="true">↗</span>
+          </article>
+          <article class="summary-card" role="button" tabindex="0" data-transaction-filter="income" aria-label="Show income transactions" aria-pressed="false">
+            <div class="summary-top"><span class="summary-label">Income</span><span class="summary-icon income-icon"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></span></div>
+            <p class="summary-amount" id="income-total">₹0.00</p>
+            <p class="summary-caption">Money in this month</p>
+            <div class="summary-accent income-accent"></div>
+          </article>
+          <article class="summary-card" role="button" tabindex="0" data-transaction-filter="expense" aria-label="Show expense transactions" aria-pressed="false">
+            <div class="summary-top"><span class="summary-label">Expenses</span><span class="summary-icon expense-icon"><svg viewBox="0 0 24 24"><path d="M7 7 17 17M17 7v10H7"/></svg></span></div>
+            <p class="summary-amount" id="expense-total">₹0.00</p>
+            <p class="summary-caption">Money out this month</p>
+            <div class="summary-accent expense-accent"></div>
+          </article>
+        </section>
+
+        <section class="middle-grid">
+          <article class="panel spending-panel">
+            <div class="panel-heading">
+              <div><h2>Spending overview</h2><p>Your expenses over the last 6 months</p></div>
+              <span class="chart-legend"><i></i> Expenses</span>
+            </div>
+            <div class="chart-wrap"><canvas id="trend-chart" role="img" aria-label="Monthly expenses over the last six months"></canvas><div id="trend-empty" class="chart-empty hidden">Add an expense to start seeing your trends.</div></div>
+          </article>
+          <article class="panel categories-panel">
+            <div class="panel-heading">
+              <div><h2>Where it goes</h2><p>Spending by category</p></div>
+              <span class="category-period" id="category-period">THIS MONTH</span>
+            </div>
+            <div class="donut-wrap">
+              <canvas id="category-chart" role="img" aria-label="Monthly expenses by category"></canvas>
+              <div class="donut-center"><strong id="category-total">₹0</strong><span>spent</span></div>
+            </div>
+            <div class="category-legend" id="category-legend"></div>
+            <div class="category-empty hidden" id="category-empty">Your category breakdown will show here.</div>
+          </article>
+        </section>
+
+        <section class="lower-grid">
+          <article class="panel budget-panel" id="budget">
+            <div class="panel-heading">
+              <div><h2>Monthly budget</h2><p>Stay on top of your spending</p></div>
+              <button class="text-button" id="edit-budget" type="button"><span id="budget-action-label">Set budget</span> <span aria-hidden="true">↗</span></button>
+            </div>
+            <div class="budget-amount-row"><strong id="budget-spent">₹0.00</strong><span id="budget-limit">of no budget</span></div>
+            <div class="progress-track budget-track"><div class="progress-fill budget-fill" id="budget-progress"></div></div>
+            <div class="budget-footer"><span id="budget-status">Set a monthly budget to track your progress.</span><span id="budget-percent">—</span></div>
+          </article>
+          <article class="panel goals-panel" id="goals">
+            <div class="panel-heading">
+              <div><h2>Savings goals</h2><p>Small steps, big plans</p></div>
+              <button class="icon-button" id="open-goal" type="button" aria-label="Add savings goal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+            </div>
+            <div class="goals-list" id="goals-list"></div>
+            <div class="goal-empty" id="goal-empty">
+              <span class="goal-empty-icon">✳</span>
+              <span><strong>A goal makes saving feel real.</strong><small>Create your first savings goal to get started.</small></span>
+              <button class="text-button" id="first-goal" type="button">Create a goal <span aria-hidden="true">↗</span></button>
+            </div>
+          </article>
+        </section>
+
+        <section class="panel transactions-panel" id="transactions">
+          <div class="panel-heading">
+            <div><h2 id="transactions-heading">Recent transactions</h2><p>Your latest money moves</p></div>
+            <div class="transaction-heading-actions">
+              <button class="text-button hidden" id="clear-transaction-filter" type="button">Show all <span aria-hidden="true">↗</span></button>
+              <button class="text-button danger-text" id="clear-transactions" type="button">Clear all</button>
+              <span class="category-period">LATEST 8</span>
+            </div>
+          </div>
+          <div class="transaction-table-wrap">
+            <table>
+              <thead><tr><th>TRANSACTION</th><th>CATEGORY</th><th>DATE</th><th class="amount-column">AMOUNT</th><th>ACTIONS</th></tr></thead>
+              <tbody id="transactions-list"></tbody>
+            </table>
+            <div class="transaction-empty" id="transaction-empty">
+              <span class="empty-illustration" aria-hidden="true">＋</span>
+              <strong id="transactions-empty-title">Nothing to see here (yet)</strong>
+              <span id="transactions-empty-copy">Add your first transaction and your money story starts here.</span>
+              <button class="button button-outline" id="empty-add-transaction" type="button">Add a transaction</button>
+            </div>
+          </div>
+        </section>
+        <footer class="page-footer"><span>Made for student life</span><span>Small steps add up <span class="footer-heart">♥</span></span></footer>
+      </main>
+    </div>
+
+    {% include "_transaction_dialog.html" %}
+
+    <dialog class="modal" id="budget-dialog">
+      <form class="modal-card" id="budget-form">
+        <div class="modal-heading"><div><p class="eyebrow">PLAN YOUR SPENDING</p><h2>Monthly budget</h2></div><button class="modal-close" type="button" data-close aria-label="Close dialog">×</button></div>
+        <p class="modal-description">Set a spending limit for the month you’re viewing.</p>
+        <label class="field-label">Budget amount (INR)<input name="amount" type="number" min="0.01" step="0.01" placeholder="0.00" required></label>
+        <p class="form-error hidden" role="alert"></p>
+        <button class="button button-primary modal-submit" type="submit">Save budget</button>
+      </form>
+    </dialog>
+
+    <dialog class="modal" id="goal-dialog">
+      <form class="modal-card" id="goal-form">
+        <div class="modal-heading"><div><p class="eyebrow">MAKE IT HAPPEN</p><h2>Create a savings goal</h2></div><button class="modal-close" type="button" data-close aria-label="Close dialog">×</button></div>
+        <input type="hidden" name="goalId">
+        <label class="field-label">What are you saving for?<input name="title" placeholder="e.g. Spring break" maxlength="60" required></label>
+        <div class="form-row">
+          <label class="field-label">Target amount (INR)<input name="target" type="number" min="0.01" step="0.01" placeholder="0.00" required></label>
+          <label class="field-label">Saved so far (INR)<input name="saved" type="number" min="0" step="0.01" value="0" required></label>
+        </div>
+        <label class="field-label">Target date <span class="optional">(optional)</span><input name="deadline" type="date"></label>
+        <p class="form-error hidden" role="alert"></p>
+        <button class="button button-primary modal-submit" type="submit">Create goal</button>
+      </form>
+    </dialog>
+
+    <dialog class="modal" id="contribution-dialog">
+      <form class="modal-card" id="contribution-form">
+        <div class="modal-heading"><div><p class="eyebrow">EVERY LITTLE BIT COUNTS</p><h2>Add to your goal</h2></div><button class="modal-close" type="button" data-close aria-label="Close dialog">×</button></div>
+        <p class="modal-description" id="contribution-title"></p>
+        <input type="hidden" name="goalId">
+        <label class="field-label">Contribution amount (INR)<input name="amount" type="number" min="0.01" step="0.01" placeholder="0.00" required></label>
+        <p class="form-error hidden" role="alert"></p>
+        <button class="button button-primary modal-submit" type="submit">Add contribution</button>
+      </form>
+    </dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

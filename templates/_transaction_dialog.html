@@ -1,0 +1,16 @@
+<dialog class="modal" id="transaction-dialog">
+  <form class="modal-card" id="transaction-form">
+    <div class="modal-heading"><div><p class="eyebrow">KEEP IT UP TO DATE</p><h2 id="transaction-dialog-title">Add a transaction</h2></div><button class="modal-close" type="button" data-close aria-label="Close dialog">×</button></div>
+    <div class="type-toggle" role="group" aria-label="Transaction type"><button type="button" class="type-option selected" data-type="expense">Expense</button><button type="button" class="type-option" data-type="income">Income</button></div>
+    <input type="hidden" name="type" value="expense">
+    <input type="hidden" name="transactionId">
+    <label class="field-label">Description<input name="description" placeholder="e.g. Coffee with friends" maxlength="80" required></label>
+    <div class="form-row">
+      <label class="field-label">Amount (INR)<input name="amount" type="number" min="0.01" step="0.01" placeholder="0.00" required></label>
+      <label class="field-label">Category<select name="category" required><option value="Food">Food</option><option value="Travel">Travel</option><option value="Education">Education</option><option value="Shopping">Shopping</option><option value="Other">Other</option></select></label>
+    </div>
+    <label class="field-label">Date<input name="date" type="date" required></label>
+    <p class="form-error hidden" role="alert"></p>
+    <button class="button button-primary modal-submit" type="submit">Add transaction</button>
+  </form>
+</dialog>
